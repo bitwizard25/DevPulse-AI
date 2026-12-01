@@ -29,7 +29,7 @@ def _tokens(text: str) -> set[str]:
 
 
 class SmritiMemory:
-    """Cross-project personal memory with Vault redaction, pinned boost, and auto-capture."""
+    """Cross-project personal memory with Vault redaction, pinned boost, auto-capture, and forget."""
 
     def __init__(self, conn: sqlite3.Connection, vault: Vault | None = None) -> None:
         self.conn = conn
@@ -154,3 +154,19 @@ class SmritiMemory:
             tags=["user-stated", "auto-captured"],
             pinned=True,
         )
+
+    def forget_matching(self, text: str) -> list[str]:
+        """Deletes memories matching an explicit 'forget ...' instruction (transparent memory UX)."""
+        m = re.search(r"\bforget(?:\s+that|\s+about)?\s+(.+)", text or "", flags=re.IGNORECASE)
+        if not m:
+            return []
+        target_tokens = _tokens(m.group(1))
+        if not target_tokens:
+            return []
+        deleted_titles: list[str] = []
+        for item in self.list_all():
+            item_tokens = _tokens(f"{item.title} {item.content} {' '.join(item.tags)}")
+            if len(target_tokens & item_tokens) >= max(1, min(2, len(target_tokens))):
+                if self.delete(item.memory_id):
+                    deleted_titles.append(item.title)
+        return deleted_titles

@@ -9,6 +9,9 @@
 - **4-Agent Parallel Council (`titu/agents/council.py`)**: Named specialists (**Titu** Coordinator, **Shodh** Research, **Tark** Code/Logic, **Drishti** Blind-Spot Critic) with dynamic mid-run sub-agent spawning, self-healing `RevisionAgent` loop, HITL confirmation gates, selectable personas (`titu_witty`, `focused`, `executive`), and optional Gemini 2.5 Flash synthesis.
 - **Cross-Project Personal Memory (`titu/memory/smriti.py`)**: `SmritiMemory` with `Vault` redaction, pinned preferences, and automatic `"Remember that..."` capture.
 - **Proactive Heartbeat & Local App Server (`titu/daemon/`, `titu/channels/cli.py`)**: Recurring background watcher scheduler (`HeartbeatDaemon`), authenticated local HTTP + SSE App Server (`titu-server`), and `titu` CLI.
+- **Live Multi-Provider LLM & Real Tool Belt (`titu/kernel/llm.py`, `titu/tools/`)**: Circuit-breaker failover across Gemini 2.5, OpenAI-compatible APIs, and Ollama; parallel `ToolRegistry` with SSRF-safe `web_search`/`web_fetch`, workspace-jailed file tools, and a JSON-RPC 2.0 MCP Client Bridge.
+- **Agentic UX Kernel (`titu/kernel/ax.py`)**: Human-readable `NARRATION` stream, mid-flight `steer()` barge-in (`/runs/steer`), structured HITL `ActionCard`s, and transparent `Smriti` memory save/forget events.
+- **Next — Phase 3 (Dedicated Personal Linux VM & Computer-Use Sandbox)**: On-demand Alpine Linux micro-VM (`titu/sandbox/`) so Titu can spin up its own isolated computer to run scripts, tests, and browser tasks.
 
 ```sh
 # Run Titu from the terminal
