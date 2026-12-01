@@ -1,4 +1,4 @@
-"""Authenticated local App Server for Titu (HTTP + SSE event stream)."""
+"""Authenticated local App Server for Titu (HTTP + SSE event stream + Steering)."""
 
 from __future__ import annotations
 
@@ -24,13 +24,16 @@ HEARTBEAT = HeartbeatDaemon(STORE.conn)
 
 def _serialize(res: dict[str, Any]) -> dict[str, Any]:
     rid = res["run_id"]
-    return {
+    payload: dict[str, Any] = {
         "run_id": rid,
         "status": res["status"],
         "nodes": {nid: asdict(n) for nid, n in res["nodes"].items()},
         "blackboard": res["blackboard"],
         "events": STORE.list_events(rid),
     }
+    if "action_cards" in res:
+        payload["action_cards"] = res["action_cards"]
+    return payload
 
 
 class TituAppServerHandler(BaseHTTPRequestHandler):
@@ -64,6 +67,8 @@ class TituAppServerHandler(BaseHTTPRequestHandler):
             self._send_json(200, [asdict(m) for m in RUNTIME.memory.list_all()])
         elif self.path == "/watchers":
             self._send_json(200, [asdict(w) for w in HEARTBEAT.list_jobs()])
+        elif self.path == "/tools":
+            self._send_json(200, RUNTIME.tools.list_tools())
         elif self.path.startswith("/events/"):
             rid = self.path.split("/events/", 1)[1].strip("/")
             self.send_response(200)
@@ -89,6 +94,11 @@ class TituAppServerHandler(BaseHTTPRequestHandler):
         elif self.path == "/runs/approve":
             res = asyncio.run(RUNTIME.run(body["run_id"], hitl_approved=True))
             self._send_json(200, _serialize(res))
+        elif self.path == "/runs/steer":
+            sig = asyncio.run(
+                RUNTIME.steer(body["run_id"], body.get("instruction", ""), cancel=bool(body.get("cancel", False)))
+            )
+            self._send_json(200, asdict(sig))
         elif self.path == "/memories":
             rec = RUNTIME.memory.upsert(
                 category=body.get("category", "preference"),
