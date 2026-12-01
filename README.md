@@ -1,3 +1,25 @@
+# Titu (Upgrading DevPulse → Titu)
+
+> **Upgrading DevPulse → Titu**
+>
+> This project started as **DevPulse**, a fault-tolerant coding and PR review agent. It is now changing vertical to become **Titu** — a multi-agentic personal AI assistant that can be used for everyday tasks, deep research, coding, scheduling, communications, and autonomous background workflows.
+
+### What's New in Titu (`titu/`)
+- **Async Event-Driven Micro-Kernel (`titu/kernel/`)**: Non-blocking `EventBus`, `Kavach` deterministic safety guard + `Vault` credential scrubber, Complexity Router (`FAST_SINGLE` / `WORKFLOW_HITL` / `PARALLEL_COUNCIL`), automatic Context Compactor, and SQLite `WAL` event-sourced store.
+- **4-Agent Parallel Council (`titu/agents/council.py`)**: Named specialists (**Titu** Coordinator, **Shodh** Research, **Tark** Code/Logic, **Drishti** Blind-Spot Critic) with dynamic mid-run sub-agent spawning, self-healing `RevisionAgent` loop, HITL confirmation gates, selectable personas (`titu_witty`, `focused`, `executive`), and optional Gemini 2.5 Flash synthesis.
+- **Cross-Project Personal Memory (`titu/memory/smriti.py`)**: `SmritiMemory` with `Vault` redaction, pinned preferences, and automatic `"Remember that..."` capture.
+- **Proactive Heartbeat & Local App Server (`titu/daemon/`, `titu/channels/cli.py`)**: Recurring background watcher scheduler (`HeartbeatDaemon`), authenticated local HTTP + SSE App Server (`titu-server`), and `titu` CLI.
+
+```sh
+# Run Titu from the terminal
+python3 -m titu.channels.cli "Compare FastAPI, Go Fiber, and Bun for edge webhooks"
+
+# Start the authenticated local App Server (HTTP + SSE)
+TITU_TOKEN=dev-secret python3 -m titu.daemon.server
+```
+
+---
+
 # DevPulse AI
 
 A local-first terminal coding harness and code reviewer with a single-process gateway, durable sessions, and explicit project memory. Python 3.11+, Git, no Docker and no required runtime packages.

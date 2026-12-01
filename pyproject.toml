@@ -13,9 +13,11 @@ dependencies = []
 
 [project.scripts]
 devpulse = "devpulse.interfaces.cli:main"
+titu = "titu.channels.cli:main"
+titu-server = "titu.daemon.server:main"
 
 [tool.setuptools.packages.find]
-include = ["devpulse*"]
+include = ["devpulse*", "titu*"]
 
 [tool.ruff]
 target-version = "py311"
